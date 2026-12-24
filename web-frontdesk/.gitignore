@@ -1,1 +1,3 @@
-.env.local
+.env.localnode_modules
+dist
+.env
