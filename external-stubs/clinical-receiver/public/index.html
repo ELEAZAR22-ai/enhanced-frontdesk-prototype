@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>External Clinical Alert Receiver — St. Martin's</title>
+    <style>
+      :root {
+        --white: #ffffff;
+        --surface: #f4f7fa;
+        --charcoal-900: #1f2933;
+        --charcoal-700: #2d3748;
+        --charcoal-500: #52606d;
+        --border: #cbd5e1;
+        --blue: #0f4c81;
+        --blue-tint: #e8f1f8;
+        --green: #1b7a56;
+        --green-tint: #e6f4ee;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+        background: var(--surface);
+        color: var(--charcoal-700);
+      }
+      header {
+        background: var(--charcoal-900);
+        color: var(--white);
+        padding: 16px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header h1 { margin: 0; font-size: 16px; }
+      header p { margin: 3px 0 0; font-size: 12px; color: #cbd5e1; }
+      .pill {
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid #cbd5e1;
+        background: #27323e;
+        color: var(--white);
+      }
+      .pill.live {
+        background: var(--green-tint);
+        color: var(--green);
+        border-color: rgba(27, 122, 86, 0.35);
+      }
+      main {
+        max-width: 1240px;
+        margin: 20px auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+      .card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+      .card-head {
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .card-head h2 { margin: 0; font-size: 14px; color: var(--charcoal-900); }
+      .card-body { padding: 14px 16px; }
+      .alert-item {
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--blue);
+        border-radius: 5px;
+        padding: 12px;
+        margin-bottom: 12px;
+        background: var(--white);
+      }
+      .alert-item.urgent {
+        border-color: var(--charcoal-900);
+        border-left: 5px solid var(--charcoal-900);
+        background: #f8fafc;
+      }
+      .alert-item.acked {
+        border-left-color: var(--green);
+        opacity: 0.85;
+      }
+      .row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .tag {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 3px;
+      }
+      .tag-urgent { background: var(--charcoal-900); color: var(--white); }
+      .tag-normal { background: var(--blue-tint); color: var(--blue); }
+      .tag-ok { background: var(--green-tint); color: var(--green); }
+      .tag-med { background: var(--blue-tint); color: var(--blue); border: 1px solid rgba(15, 76, 129, 0.25); }
+      .verify-box {
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 4px;
+        background: var(--surface);
+        border: 1px solid #e2e8f0;
+        font-size: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .ai-box {
+        margin-top: 8px;
+        padding: 10px;
+        border-radius: 4px;
+        background: var(--blue-tint);
+        border: 1px solid rgba(15, 76, 129, 0.25);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .actions { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+      button {
+        padding: 6px 11px;
+        border-radius: 4px;
+        border: none;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      .btn-blue { background: var(--blue); color: var(--white); }
+      .btn-green { background: var(--green); color: var(--white); }
+      .btn-dark { background: var(--charcoal-900); color: var(--white); }
+      .btn-outline { background: var(--white); color: var(--charcoal-700); border: 1px solid var(--border); }
+      label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; color: var(--charcoal-500); margin-bottom: 10px; }
+      input, select, textarea {
+        padding: 7px 9px;
+        font-size: 13px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font-family: inherit;
+        color: var(--charcoal-900);
+        background: var(--white);
+      }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .task-item {
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 10px;
+        margin-bottom: 10px;
+        font-size: 12px;
+      }
+      .task-item.done { background: var(--green-tint); border-color: rgba(27, 122, 86, 0.3); }
+      .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
+      .banner {
+        display: none;
+        margin-bottom: 12px;
+        padding: 9px 12px;
+        border-radius: 5px;
+        font-size: 12px;
+        border: 1px solid var(--charcoal-900);
+        background: #f1f5f9;
+        color: var(--charcoal-900);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>EXTERNAL CLINICAL ALERT RECEIVER &amp; AI HANDOFF STATION</h1>
+        <p>Standalone Doctors / Nurses link &middot; Live SSE alerts, two-identifier handoff, &amp; Gemini surgical/follow-up agent</p>
+      </div>
+      <span id="streamStatus" class="pill">Connecting to relay...</span>
+    </header>
+
+    <main>
+      <!-- Left: Incoming Live Alerts -->
+      <section>
+        <div class="card">
+          <div class="card-head">
+            <h2>Live Incoming Alerts (<span id="alertCount">0</span>)</h2>
+            <span id="urgentCount" class="tag tag-urgent">0 Urgent</span>
+          </div>
+          <div class="card-body">
+            <div id="globalBanner" class="banner"></div>
+            <div id="alertsList">
+              <p style="font-size:13px;color:#52606d;margin:0">
+                Waiting for registrations or Good Samaritan intakes from the Front Desk app (<code>:5173</code>)...
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Smart AI Surgical Summary & Automated Follow-Up Agent -->
+      <section>
+        <div class="card">
+          <div class="card-head">
+            <h2>Smart AI Follow-Up Agent</h2>
+            <button id="runAgentBtn" class="btn-blue" type="button">Run Agent Now</button>
+          </div>
+          <div class="card-body">
+            <p style="font-size:12px;color:#52606d;margin-top:0">
+              Reviews de-identified pending Good Samaritan cases, unverified alerts, and synthetic surgical check-ins via Gemini to build a prioritized follow-up queue.
+            </p>
+            <div id="agentOverview" style="display:none" class="ai-box"></div>
+            <div id="followUpList" style="margin-top:10px">
+              <p style="font-size:12px;color:#52606d;margin:0">No follow-up tasks generated yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Surgical Record AI Summary (Extension Preview)</h2>
+          </div>
+          <div class="card-body">
+            <p style="font-size:12px;color:#52606d;margin-top:0">
+              Test how the same <code>api-relay</code> Gemini engine summarizes <strong>de-identified</strong> surgical handoffs and feeds post-op reminders into the follow-up agent (Act 843 safe demo data only).
+            </p>
+            <form id="surgicalForm">
+              <div class="grid-2">
+                <label>Case Ref<input id="surgId" value="SRG-2026-0101" required /></label>
+                <label>Stage
+                  <select id="surgStage">
+                    <option value="pre_op">pre_op</option>
+                    <option value="intra_op">intra_op</option>
+                    <option value="post_op" selected>post_op</option>
+                    <option value="discharged">discharged</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>Procedure Category<input id="surgProc" value="Elective Hernia Repair" required /></label>
+                <label>Days Since Event<input id="surgDays" type="number" min="0" max="365" value="2" required /></label>
+              </div>
+              <label>De-identified Clinical / Readiness Note
+                <textarea id="surgNote" rows="2">Wound check due; confirm whether discharge medication summary and follow-up date were explained.</textarea>
+              </label>
+              <button id="surgSubmitBtn" class="btn-dark" type="submit" style="width:100%">Generate Surgical AI Summary &amp; Queue</button>
+            </form>
+            <div id="surgicalSummaryOut" style="display:none" class="ai-box"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      let relayUrl = 'http://127.0.0.1:4000';
+      let alerts = [];
+      let tasks = [];
+      const aiSummaries = {};
+      const surgicalDemoRecords = [];
+
+      function escapeHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showBanner(msg) {
+        const el = document.getElementById('globalBanner');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(window.__bannerTimer);
+        window.__bannerTimer = setTimeout(() => { el.style.display = 'none'; }, 6000);
+      }
+
+      function renderAlerts() {
+        const listEl = document.getElementById('alertsList');
+        const unackedUrgent = alerts.filter((a) => a.priority === 'URGENT' && !a.acknowledged).length;
+        document.getElementById('alertCount').textContent = String(alerts.length);
+        document.getElementById('urgentCount').textContent = `${unackedUrgent} Urgent`;
+
+        if (alerts.length === 0) {
+          listEl.innerHTML = '<p style="font-size:13px;color:#52606d;margin:0">No alerts yet. Submit a patient or Good Samaritan case from the Front Desk app (<code>:5173</code>).</p>';
+          return;
+        }
+
+        listEl.innerHTML = alerts.map((a) => {
+          const isUrgent = a.priority === 'URGENT';
+          const ai = aiSummaries[a.alertId];
+          const verifyText = isUrgent
+            ? 'Emergency arrival visually verified'
+            : 'Verified 2nd identifier (DOB / QR Pass / ID)';
+          return `
+            <article class="alert-item ${isUrgent ? 'urgent' : ''} ${a.acknowledged ? 'acked' : ''}" data-alert-id="${escapeHtml(a.alertId)}">
+              <div class="row-top">
+                <div>
+                  <span class="mono" style="font-weight:700;color:#1f2933">${escapeHtml(a.recordId)}</span>
+                  <strong style="margin-left:6px;color:#1f2933">${escapeHtml(a.displayName)}</strong>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center">
+                  <span class="tag ${isUrgent ? 'tag-urgent' : 'tag-normal'}">${escapeHtml(a.priority)}</span>
+                  ${a.acknowledged ? '<span class="tag tag-ok">Acknowledged</span>' : ''}
+                </div>
+              </div>
+              <div style="font-size:12px;color:#52606d;margin-top:4px">
+                ${escapeHtml(a.identifiersMasked)} &middot; ${escapeHtml(new Date(a.dispatchedAt).toLocaleTimeString())}
+              </div>
+              <p style="font-size:13px;margin:7px 0 0;line-height:1.4">${escapeHtml(a.summary)}</p>
+
+              ${!a.acknowledged ? `
+                <div class="verify-box">
+                  <label style="flex-direction:row;align-items:center;gap:6px;margin:0;color:#2d3748">
+                    <input type="checkbox" class="chk-1" /> Name / Case Tag matched
+                  </label>
+                  <label style="flex-direction:row;align-items:center;gap:6px;margin:0;color:#2d3748">
+                    <input type="checkbox" class="chk-2" /> ${escapeHtml(verifyText)}
+                  </label>
+                </div>
+              ` : ''}
+
+              ${ai ? `
+                <div class="ai-box">
+                  <strong>AI Handoff (${escapeHtml(ai.suggestedPriority)}): ${escapeHtml(ai.headline)}</strong><br>
+                  ${escapeHtml(ai.handoffSummary)}<br>
+                  <span style="color:#52606d"><strong>Next step:</strong> ${escapeHtml(ai.recommendedNextStep)}</span>
+                  ${ai.missingDataFlags && ai.missingDataFlags.length ? `<br><span style="color:#1f2933"><strong>Missing flags:</strong> ${escapeHtml(ai.missingDataFlags.join(', '))}</span>` : ''}
+                </div>
+              ` : ''}
+
+              <div class="actions">
+                ${!a.acknowledged ? `<button type="button" class="btn-green ack-btn">Verify &amp; Acknowledge</button>` : ''}
+                <button type="button" class="btn-outline ai-sum-btn">Generate Gemini AI Summary</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderTasks() {
+        const container = document.getElementById('followUpList');
+        if (!tasks || tasks.length === 0) {
+          container.innerHTML = '<p style="font-size:12px;color:#52606d;margin:0">No follow-up tasks generated yet. Click <strong>Run Agent Now</strong>.</p>';
+          return;
+        }
+        container.innerHTML = tasks.map((t) => `
+          <div class="task-item ${t.status === 'completed' ? 'done' : ''}" data-task-id="${escapeHtml(t.taskId)}">
+            <div class="row-top">
+              <strong>${escapeHtml(t.title)}</strong>
+              <span class="tag ${t.priority === 'HIGH' ? 'tag-urgent' : 'tag-med'}">${escapeHtml(t.priority)} &middot; ${escapeHtml(t.dueWindow)}</span>
+            </div>
+            <div style="color:#52606d;margin:4px 0">${escapeHtml(t.recordId)} (${escapeHtml(t.recordType)}) — ${escapeHtml(t.reason)}</div>
+            <div style="margin-bottom:6px"><strong>Action:</strong> ${escapeHtml(t.recommendedAction)}</div>
+            ${t.status === 'open'
+              ? '<button type="button" class="btn-green done-task-btn">Mark Completed</button>'
+              : '<span class="tag tag-ok">Completed</span>'}
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('alertsList').addEventListener('click', async (event) => {
+        const card = event.target.closest('article[data-alert-id]');
+        if (!card) return;
+        const alertId = card.dataset.alertId;
+        const alertObj = alerts.find((a) => a.alertId === alertId);
+        if (!alertObj) return;
+
+        if (event.target.closest('.ack-btn')) {
+          const c1 = card.querySelector('.chk-1')?.checked;
+          const c2 = card.querySelector('.chk-2')?.checked;
+          if (!c1 || !c2) {
+            showBanner('Complete both verification checkboxes before acknowledging this handoff.');
+            return;
+          }
+          const res = await fetch(`${relayUrl}/api/alerts/${encodeURIComponent(alertId)}/acknowledge`, { method: 'POST' });
+          if (!res.ok) {
+            showBanner('Could not acknowledge alert on api-relay.');
+            return;
+          }
+          const data = await res.json();
+          const idx = alerts.findIndex((a) => a.alertId === alertId);
+          if (idx >= 0) alerts[idx] = data.alert;
+          renderAlerts();
+        }
+
+        if (event.target.closest('.ai-sum-btn')) {
+          const btn = event.target.closest('.ai-sum-btn');
+          btn.disabled = true;
+          btn.textContent = 'Summarizing...';
+          try {
+            const res = await fetch(`${relayUrl}/api/ai/summarize`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                recordId: alertObj.recordId,
+                recordType: alertObj.recordType,
+                sex: 'Not specified',
+                ageLabel: 'See front desk record',
+                hasGhanaCard: false,
+                hasNhis: alertObj.identifiersMasked.includes('*'),
+                hasSponsor: false,
+                hasNextOfKin: alertObj.recordType === 'standard',
+                arrivalOrClinicalNote: alertObj.summary,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Summary failed');
+            aiSummaries[alertId] = data;
+            renderAlerts();
+          } catch (err) {
+            showBanner(err.message || 'AI summary request failed.');
+            btn.disabled = false;
+            btn.textContent = 'Generate Gemini AI Summary';
+          }
+        }
+      });
+
+      document.getElementById('surgicalForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const btn = document.getElementById('surgSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Calling Gemini...';
+        const out = document.getElementById('surgicalSummaryOut');
+        try {
+          const payload = {
+            recordId: document.getElementById('surgId').value.trim(),
+            recordType: 'surgical_record',
+            sex: 'Adult (de-identified)',
+            ageLabel: 'Synthetic Demo',
+            hasGhanaCard: true,
+            hasNhis: true,
+            hasSponsor: false,
+            hasNextOfKin: true,
+            procedureLabel: document.getElementById('surgProc').value.trim(),
+            surgicalStage: document.getElementById('surgStage').value,
+            daysSinceEvent: Number(document.getElementById('surgDays').value),
+            arrivalOrClinicalNote: document.getElementById('surgNote').value.trim(),
+          };
+          const res = await fetch(`${relayUrl}/api/ai/summarize`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Surgical summary failed');
+
+          surgicalDemoRecords.unshift({
+            recordId: payload.recordId,
+            recordType: 'surgical_record',
+            status: payload.surgicalStage,
+            ageHours: payload.daysSinceEvent * 24,
+            missingFields: data.missingDataFlags || [],
+            contextNote: `${payload.procedureLabel} (${payload.surgicalStage}): ${payload.arrivalOrClinicalNote}`,
+          });
+
+          out.style.display = 'block';
+          out.innerHTML = `<strong>${escapeHtml(data.suggestedPriority)} — ${escapeHtml(data.headline)}</strong><br>${escapeHtml(data.handoffSummary)}<br><span style="color:#52606d"><strong>Next step:</strong> ${escapeHtml(data.recommendedNextStep)}</span>`;
+        } catch (err) {
+          showBanner(err.message || 'Surgical summary failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Generate Surgical AI Summary & Queue';
+        }
+      });
+
+      document.getElementById('runAgentBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('runAgentBtn');
+        const records = [
+          ...alerts.filter((a) => !a.acknowledged).map((a) => ({
+            recordId: a.recordId,
+            recordType: a.recordType,
+            status: 'open',
+            ageHours: Math.max(0.1, (Date.now() - new Date(a.dispatchedAt).getTime()) / 3600000),
+            missingFields: a.recordType === 'good_samaritan' ? ['patient_identity', 'ghana_card', 'nhis'] : [],
+            contextNote: a.summary,
+          })),
+          ...surgicalDemoRecords,
+        ];
+
+        if (records.length === 0) {
+          showBanner('No open alerts or queued surgical demo records to review yet.');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Running...';
+        try {
+          const res = await fetch(`${relayUrl}/api/ai/follow-ups`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ records }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Agent run failed');
+          const ov = document.getElementById('agentOverview');
+          ov.textContent = data.overviewNote;
+          ov.style.display = 'block';
+          tasks = data.tasks || [];
+          renderTasks();
+        } catch (err) {
+          showBanner(err.message || 'Follow-up agent failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Run Agent Now';
+        }
+      });
+
+      document.getElementById('followUpList').addEventListener('click', async (event) => {
+        const btn = event.target.closest('.done-task-btn');
+        if (!btn) return;
+        const card = btn.closest('.task-item');
+        const taskId = card.dataset.taskId;
+        const res = await fetch(`${relayUrl}/api/follow-ups/${encodeURIComponent(taskId)}`, { method: 'PATCH' });
+        if (!res.ok) {
+          showBanner('Could not mark task complete.');
+          return;
+        }
+        const updated = await res.json();
+        const idx = tasks.findIndex((t) => t.taskId === taskId);
+        if (idx >= 0) tasks[idx] = updated;
+        renderTasks();
+      });
+
+      async function init() {
+        try {
+          const cfg = await fetch('/config.json', { cache: 'no-store' }).then((r) => r.json());
+          if (cfg && cfg.relayUrl) relayUrl = cfg.relayUrl;
+        } catch { /* keep default */ }
+
+        try {
+          const fup = await fetch(`${relayUrl}/api/follow-ups`).then((r) => r.json());
+          tasks = fup.tasks || [];
+          renderTasks();
+        } catch { /* relay may start shortly */ }
+
+        const pill = document.getElementById('streamStatus');
+        const es = new EventSource(`${relayUrl}/api/alerts/stream`);
+        es.onopen = () => {
+          pill.textContent = 'Live Stream Connected';
+          pill.className = 'pill live';
+        };
+        es.onerror = () => {
+          pill.textContent = 'Reconnecting to api-relay...';
+          pill.className = 'pill';
+        };
+        es.addEventListener('snapshot', (e) => {
+          alerts = JSON.parse(e.data) || [];
+          renderAlerts();
+        });
+        es.addEventListener('alert', (e) => {
+          const incoming = JSON.parse(e.data);
+          alerts.unshift(incoming);
+          renderAlerts();
+        });
+        es.addEventListener('alert_updated', (e) => {
+          const updated = JSON.parse(e.data);
+          const idx = alerts.findIndex((a) => a.alertId === updated.alertId);
+          if (idx >= 0) alerts[idx] = updated;
+          renderAlerts();
+        });
+      }
+
+      init();
+    </script>
+  </body>
+</html>

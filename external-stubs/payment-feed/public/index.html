@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>External Payment Dept. Price Feed Stub — St. Martin's</title>
+    <style>
+      :root {
+        --white: #ffffff;
+        --surface: #f4f7fa;
+        --charcoal-900: #1f2933;
+        --charcoal-700: #2d3748;
+        --charcoal-500: #52606d;
+        --border: #cbd5e1;
+        --blue: #0f4c81;
+        --blue-tint: #e8f1f8;
+        --green: #1b7a56;
+        --green-tint: #e6f4ee;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+        background: var(--surface);
+        color: var(--charcoal-700);
+      }
+      header {
+        background: var(--charcoal-900);
+        color: var(--white);
+        padding: 16px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header h1 { margin: 0; font-size: 16px; letter-spacing: 0.02em; }
+      header p { margin: 3px 0 0; font-size: 12px; color: #cbd5e1; }
+      .badge {
+        background: var(--green-tint);
+        color: var(--green);
+        border: 1px solid rgba(27, 122, 86, 0.35);
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      main { max-width: 1180px; margin: 20px auto; padding: 0 20px; display: grid; gap: 20px; }
+      .notice {
+        background: var(--blue-tint);
+        border: 1px solid rgba(15, 76, 129, 0.25);
+        color: var(--charcoal-700);
+        padding: 12px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      .card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .card-head {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .card-head h2 { margin: 0; font-size: 14px; color: var(--charcoal-900); }
+      .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      input, select {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 13px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        color: var(--charcoal-900);
+        background: var(--white);
+      }
+      button {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 4px;
+        border: none;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-blue { background: var(--blue); color: var(--white); }
+      .btn-green { background: var(--green); color: var(--white); }
+      .btn-outline { background: var(--white); color: var(--charcoal-700); border: 1px solid var(--border); }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th {
+        background: var(--surface);
+        color: var(--charcoal-500);
+        text-align: left;
+        font-size: 11px;
+        text-transform: uppercase;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 10px 14px;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+      }
+      .mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
+      .tabular { font-variant-numeric: tabular-nums; }
+      .toast {
+        display: none;
+        padding: 10px 14px;
+        border-radius: 6px;
+        background: var(--green-tint);
+        border: 1px solid rgba(27, 122, 86, 0.35);
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .toast.error {
+        background: #f1f5f9;
+        border-color: var(--charcoal-900);
+        color: var(--charcoal-900);
+      }
+      .form-grid {
+        padding: 16px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+        align-items: end;
+      }
+      label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; color: var(--charcoal-500); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>EXTERNAL PAYMENT DEPARTMENT — PRICE FEED STUB</h1>
+        <p>Standalone test endpoint representing Payment Dept. ownership &middot; Publishes <code>/prices.json</code> to Front Desk (read-only)</p>
+      </div>
+      <span class="badge">PORT 5174 &middot; STANDALONE TEST STUB</span>
+    </header>
+
+    <main>
+      <div class="notice">
+        Editing any fee below updates <strong>http://127.0.0.1:5174/prices.json</strong> immediately and logs the author &amp; timestamp. The Front Desk web app (<code>:5173</code>) polls this feed roughly every 15 seconds and flips its top-right badge to <strong>Pay: Live</strong>. All initial figures are approximate (<strong>~GH&#8373;</strong>) sample trial prices.
+      </div>
+
+      <div id="toast" class="toast"></div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Active Price Catalogue (Edit Here &rarr; Syncs Read-Only to Front Desk)</h2>
+          <div class="toolbar">
+            <label style="flex-direction: row; align-items: center; gap: 6px;">
+              Author:
+              <input id="authorInput" type="text" value="Payment Officer (Trial)" style="width: 190px;" />
+            </label>
+            <button id="refreshBtn" class="btn-outline" type="button">Reload Feed</button>
+          </div>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Service / Medicine</th>
+                <th>Category</th>
+                <th>NHIS Status</th>
+                <th>~Price (GH&#8373;)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="priceRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Add New Service or Medicine to Feed</h2>
+        </div>
+        <form id="addItemForm" class="form-grid">
+          <label>Name<input id="newName" required placeholder="e.g., ECG Screening" /></label>
+          <label>Category
+            <select id="newCategory">
+              <option value="Lab Test">Lab Test</option>
+              <option value="Scanning / Imaging">Scanning / Imaging</option>
+              <option value="Medicine">Medicine</option>
+            </select>
+          </label>
+          <label>Unit<input id="newUnit" required placeholder="e.g., Per test" /></label>
+          <label>~Price (GH&#8373;)<input id="newPrice" type="number" step="0.01" min="0" required placeholder="65" /></label>
+          <label>NHIS Status
+            <select id="newNhis">
+              <option value="Covered">Covered</option>
+              <option value="Partial">Partial</option>
+              <option value="Not Covered">Not Covered</option>
+            </select>
+          </label>
+          <button class="btn-blue" type="submit">Add to Live Feed</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Price Change Audit Log (Session Memory)</h2>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Item</th>
+                <th>Action</th>
+                <th>Author</th>
+                <th>Change Summary</th>
+              </tr>
+            </thead>
+            <tbody id="auditRows">
+              <tr><td colspan="5" style="color: var(--charcoal-500);">No changes recorded yet in this session.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      function escapeHtml(val) {
+        return String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, isError) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = isError ? 'toast error' : 'toast';
+        el.style.display = 'block';
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4500);
+      }
+
+      async function loadPrices() {
+        const res = await fetch('/prices.json', { cache: 'no-store' });
+        const items = await res.json();
+        const tbody = document.getElementById('priceRows');
+        tbody.innerHTML = items.map((item) => `
+          <tr data-id="${escapeHtml(item.id)}">
+            <td class="mono">${escapeHtml(item.id)}</td>
+            <td><strong>${escapeHtml(item.name)}</strong><br><span style="font-size:11px;color:#52606d">${escapeHtml(item.unit)}</span></td>
+            <td>${escapeHtml(item.category)}</td>
+            <td>
+              <select class="row-nhis">
+                <option value="Covered" ${item.nhisStatus === 'Covered' ? 'selected' : ''}>Covered</option>
+                <option value="Partial" ${item.nhisStatus === 'Partial' ? 'selected' : ''}>Partial</option>
+                <option value="Not Covered" ${item.nhisStatus === 'Not Covered' ? 'selected' : ''}>Not Covered</option>
+              </select>
+            </td>
+            <td><input class="row-price tabular" type="number" step="0.01" min="0" value="${escapeHtml(item.priceGhs)}" style="width:105px" /></td>
+            <td><button class="btn-green save-row-btn" type="button">Push Update</button></td>
+          </tr>
+        `).join('');
+      }
+
+      async function loadAudit() {
+        const res = await fetch('/api/audit', { cache: 'no-store' });
+        const data = await res.json();
+        const tbody = document.getElementById('auditRows');
+        if (!data.entries || data.entries.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="color:#52606d">No changes recorded yet in this session.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = data.entries.map((entry) => `
+          <tr>
+            <td class="tabular" style="font-size:12px">${escapeHtml(new Date(entry.changedAt).toLocaleTimeString())}</td>
+            <td><strong>${escapeHtml(entry.itemName)}</strong> <span class="mono" style="color:#52606d">(${escapeHtml(entry.itemId)})</span></td>
+            <td>${escapeHtml(entry.action)}</td>
+            <td>${escapeHtml(entry.author)}</td>
+            <td>${escapeHtml(entry.summary)}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('priceRows').addEventListener('click', async (event) => {
+        const btn = event.target.closest('.save-row-btn');
+        if (!btn) return;
+        const row = btn.closest('tr');
+        const id = row.dataset.id;
+        const priceGhs = Number(row.querySelector('.row-price').value);
+        const nhisStatus = row.querySelector('.row-nhis').value;
+        const author = document.getElementById('authorInput').value.trim();
+
+        if (!author || Number.isNaN(priceGhs) || priceGhs < 0) {
+          showToast('Enter a valid author name and non-negative price.', true);
+          return;
+        }
+
+        const res = await fetch('/api/prices/' + encodeURIComponent(id), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ priceGhs, nhisStatus, author }),
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          showToast(result.error || 'Could not update price.', true);
+          return;
+        }
+        showToast(`Updated ${id} to ~GH₵ ${priceGhs.toFixed(2)}. Front Desk will pick it up on its next poll.`);
+        await loadAudit();
+      });
+
+      document.getElementById('addItemForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const author = document.getElementById('authorInput').value.trim();
+        const payload = {
+          name: document.getElementById('newName').value.trim(),
+          category: document.getElementById('newCategory').value,
+          unit: document.getElementById('newUnit').value.trim(),
+          priceGhs: Number(document.getElementById('newPrice').value),
+          nhisStatus: document.getElementById('newNhis').value,
+          author,
+        };
+        const res = await fetch('/api/prices', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          showToast(result.error || 'Could not add item.', true);
+          return;
+        }
+        event.target.reset();
+        showToast(`Added ${result.item.id} (${result.item.name}) to live feed.`);
+        await loadPrices();
+        await loadAudit();
+      });
+
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        loadPrices();
+        loadAudit();
+      });
+
+      loadPrices();
+      loadAudit();
+    </script>
+  </body>
+</html>

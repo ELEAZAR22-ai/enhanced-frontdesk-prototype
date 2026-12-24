@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "St. Martin's Blackout Scanner",
+    "slug": "st-martins-scanner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "gh.org.stmartins.scanner",
+      "permissions": ["android.permission.CAMERA"],
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow St. Martin's Blackout Scanner to scan desk pairing QR codes and photograph handwritten outage registration sheets."
+        }
+
+    ],
+    [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow selecting a synthetic test photo of an outage sheet during prototype testing."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ]
+  }
+}
